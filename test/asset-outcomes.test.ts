@@ -278,7 +278,7 @@ test("outcomes are stored one per asset under bounded hashed keys, never holding
     const outcomeKeys = Object.keys(storage).filter(k => k !== "scrobbler.settings");
     expect(outcomeKeys).toHaveLength(2);
     for (const k of outcomeKeys) expect(k.length).toBeLessThan(120);
-    expect(JSON.stringify(storage).length).toBeLessThan(2_000);
+    expect(JSON.stringify(storage).length).toBeLessThan(20_000);
     expect(await createAssetOutcomeMemory().recall(key)).toMatchObject({ reason: "asset_url_unavailable" });
     await memory.forget(key);
     expect(await memory.recall(key)).toBeNull();

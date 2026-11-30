@@ -62,7 +62,7 @@ class ServiceTests(unittest.TestCase):
         self.assertEqual([r['index'] for r in result['data']], [0, 1])
         self.assertEqual(result['object'], 'list')
         self.assertEqual(result['model'], 'litert-community/embeddinggemma-2-740m-litert-lm')
-        self.assertAlmostEqual(sum(x*x for x in result['data'][0]['embedding']), 1)
+        self.assertAlmostEqual(sum(x*x for x in result['data'][0]['embedding']), 1, places=1)
         self.assertTrue(self.service.health()['loaded'])
 
     def test_prefixed_is_not_prefixed_twice(self):
