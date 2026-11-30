@@ -1,3 +1,4 @@
+import { execFileSync } from 'node:child_process'
 import { readFileSync } from 'node:fs'
 import { dirname } from 'node:path'
 import { fileURLToPath } from 'node:url'
@@ -86,6 +87,11 @@ test('installing does nothing in CI or without .githooks', () => {
 test('prepare tolerates a checkout that has no installer script', () => {
   const { scripts } = JSON.parse(readFileSync(new URL('../package.json', import.meta.url), 'utf8'))
   assert.match(scripts.prepare, /^test ! -f scripts\/install-hooks\.mjs \|\| /)
+})
+
+// Lint walks the whole checkout and skips only what git ignores.
+test('worktrees nested in the checkout are ignored, so their files are not linted', () => {
+  assert.doesNotThrow(() => execFileSync('git', ['check-ignore', '--no-index', '-q', '.claude/worktrees/x/src/a.ts'], { cwd: root }))
 })
 
 const hit = (path, category) => ({ location: { path }, category })

@@ -27,9 +27,11 @@ Ruff (`ruff.toml`, default rules, version pinned in the `lint:py` script) covers
 
 Related tests come from `bun test --changed=HEAD`: test files whose import graph reaches a file that differs from `HEAD`, staged or not. A test that reaches code only by spawning it (the CLI tests) is not selected, so CI's full run is the backstop. It also selects nothing for a deleted or renamed module, so the hook runs the whole suite then. An embedder change needs ffmpeg, ffprobe and Docker Compose, because the suite would otherwise skip tests and pass.
 
+**Before checking out someone else's branch:** the hooks path is inside the checked-out tree, so a branch can add any hook, such as `post-checkout`, and git runs it on checkout, before you install or run anything. The repository is public. To look at an untrusted branch, use `git -c core.hooksPath=/dev/null switch <branch>` and read its `.githooks/` first. That only stops hooks: installing, testing or committing on that branch still runs its code.
+
 The hook reads the **working tree**, not the staged versions: a fix you have not staged hides a broken staged file (CI catches it), and an unrelated unstaged or untracked file can block a commit. Skip a hook once with `git commit --no-verify` or `git push --no-verify`.
 
-On the shared build host, run full suites through its job queue (`cockpit resources run`).
+On the shared build host, run full suites through its job queue (`cockpit resources run`). The hook itself starts the type check and tests directly, outside that queue, so on a loaded host a slow test can time out, or the type check can be killed, and block a good commit.
 
 ## Gate 1: a Verification section
 
@@ -45,14 +47,14 @@ The check diffs every test file (`*.test.*`, `*.spec.*`, `__tests__/`, `tests/te
 | `skipped` | an added `.skip`, `.skipIf`, `.if`, `.todo`, `.todoIf`, `.only`, `.fails`, `.failing`, `xit`, `{ skip: true }`; in Python `@unittest.skip*`, `expectedFailure`, `self.skipTest`, `raise SkipTest` |
 | `removed-tests` | a test title that was in the file and is gone (a close rewording counts as a rename), or fewer cases than before; commented-out tests count as removed |
 | `removed-assertions` | fewer `expect(...)` calls, or Python `assert` statements and `self.assert*` calls, than before |
-| `weakened` | a stricter matcher became a weaker one on the same subject, a bound moved the lenient way, `toBeCloseTo` lost digits; `assertAlmostEqual` allows a larger difference (fewer `places`, a bigger or newly added `delta`) |
+| `weakened` | on the same subject, a matcher dropped a level (exact, then partial, then everything else, as in `toEqual` to `toBeDefined`), a bound moved the lenient way, `toBeCloseTo` lost digits; `assertAlmostEqual` allows a larger difference (fewer `places`, a bigger or newly added `delta`) |
 | `widened` | a number grew on a line naming a tolerance, inside an assertion or not (`EPSILON`, `tolerance`, `atol`, `rtol`, `TOL...`) |
 
 A stated reason is one line in the PR description: `Test change: <why this is right>` (20 or more characters). One line covers every finding in the PR, and the job summary lists what it covered.
 
 **Noise.** Over the last 60 first-parent commits of `main` before this gate, it flagged 11: removed or replaced test cases, newly added conditional skips, and two assertions flipped to `.not`. None of the weakened findings was a misreading.
 
-**Limits.** The checks are line-based heuristics. They miss: a skip written mid-line, a loosening spread over several lines (including multi-line Python assertions), `assert.*` in `node:test` files, a weaker assertion in a helper, a mock that now returns what the test expects, a raised timeout, a changed `bunfig.toml` or CI step, and tests moved out of the test globs. They guard against accidents, not adversaries: a PR can edit the scripts, the baseline or the workflows, so review of those matters. Their tests are `scripts/pr-gates/pr-gates.test.mjs`.
+**Limits.** The checks are line-based heuristics. They miss: a weaker matcher or argument at the same level (`toThrow("bad token")` to `toThrow()`, `toStrictEqual` to `toEqual`, `toEqual([a, b])` to `toHaveLength(2)`, a smaller `toMatchObject`, a shorter `toContain` string), a skip written mid-line, a loosening spread over several lines (including multi-line Python assertions), `assert.*` in `node:test` files, a weaker assertion in a helper, a mock that now returns what the test expects, a raised timeout, a changed `bunfig.toml` or CI step, and tests moved out of the test globs. They guard against accidents, not adversaries: a PR can edit the scripts, the baseline or the workflows, so review of those matters. Their tests are `scripts/pr-gates/pr-gates.test.mjs`.
 
 ## Making the checks required
 
