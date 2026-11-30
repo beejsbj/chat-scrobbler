@@ -4,7 +4,7 @@ What runs where, so a change is checked before it merges and a PR carries its ev
 
 | Where | What runs | Source |
 |---|---|---|
-| `git commit` | lint, ruff when Python is staged, type check, related tests, and the embedder suite when the embedder changed. Docs-and-images commits skip all of it. | `.githooks/pre-commit`, `scripts/pre-commit.mjs` |
+| `git commit` | lint, ruff when Python is staged, type check, related tests (all tests when code is deleted or renamed), and the embedder suite when the embedder changed. Docs-and-images commits skip all of it. | `.githooks/pre-commit`, `scripts/pre-commit.mjs` |
 | `git push` | the privacy scan of what is about to leave the machine | `.githooks/pre-push` |
 | Every PR and push to `main` | `check` (lint, ruff, type check, full `bun test`), `embedder` (Python unit tests) | `.github/workflows/ci.yml` |
 | Every PR | `verification-section`, `test-integrity` (re-run when the description is edited) | `.github/workflows/pr-gates.yml`, `scripts/pr-gates/` |
@@ -23,9 +23,11 @@ Ruff (`ruff.toml`, default rules, version pinned in the `lint:py` script) covers
 
 ## The hook
 
-`bun install` runs `prepare`, which sets `core.hooksPath=.githooks` (`scripts/install-hooks.mjs`). The setting lives in the repository's shared git config, so **every worktree of the checkout** gets the hooks once any one of them has installed. A worktree on a branch without `.githooks/` runs no hook. A commit with no dependencies installed fails and says to run `bun install --frozen-lockfile`. The installer does nothing in CI, outside a git checkout, or when `core.hooksPath` is already set to something else, and `prepare` is a no-op where the script is absent (the Docker build installs from the manifest alone).
+`bun install` runs `prepare`, which sets `core.hooksPath=.githooks` (`scripts/install-hooks.mjs`). The setting lives in the repository's shared git config, so **every worktree of the checkout** gets the hooks once any one of them has installed. A worktree on a branch without `.githooks/` runs no hook. A commit with no dependencies installed fails and says to run `bun install --frozen-lockfile`. The installer does nothing in CI, outside a git checkout, inside another repository, when `core.hooksPath` is already set to something else, or when `.git/hooks` already holds hooks (it would switch them off). And `prepare` is a no-op where the script is absent (the Docker build installs from the manifest alone).
 
-Related tests come from `bun test --changed=HEAD`: test files whose import graph reaches a file that differs from `HEAD`, staged or not. A test that reaches code only by spawning it (the CLI tests) is not selected, so CI's full run is the backstop. Skip a hook once with `git commit --no-verify` or `git push --no-verify`.
+Related tests come from `bun test --changed=HEAD`: test files whose import graph reaches a file that differs from `HEAD`, staged or not. A test that reaches code only by spawning it (the CLI tests) is not selected, so CI's full run is the backstop. It also selects nothing for a deleted or renamed module, so the hook runs the whole suite then. An embedder change needs ffmpeg, ffprobe and Docker Compose, because the suite would otherwise skip tests and pass.
+
+The hook reads the **working tree**, not the staged versions: a fix you have not staged hides a broken staged file (CI catches it), and an unrelated unstaged or untracked file can block a commit. Skip a hook once with `git commit --no-verify` or `git push --no-verify`.
 
 On the shared build host, run full suites through its job queue (`cockpit resources run`).
 
@@ -43,8 +45,8 @@ The check diffs every test file (`*.test.*`, `*.spec.*`, `__tests__/`, `tests/te
 | `skipped` | an added `.skip`, `.skipIf`, `.if`, `.todo`, `.todoIf`, `.only`, `.fails`, `.failing`, `xit`, `{ skip: true }`; in Python `@unittest.skip*`, `expectedFailure`, `self.skipTest`, `raise SkipTest` |
 | `removed-tests` | a test title that was in the file and is gone (a close rewording counts as a rename), or fewer cases than before; commented-out tests count as removed |
 | `removed-assertions` | fewer `expect(...)` calls, or Python `assert` statements and `self.assert*` calls, than before |
-| `weakened` | a stricter matcher became a weaker one on the same subject, a bound moved the lenient way, `toBeCloseTo` lost digits; `assertAlmostEqual` lost `places` or widened `delta` |
-| `widened` | a number grew on a line naming a tolerance (`EPSILON`, `tolerance`, `atol`, `rtol`, `TOL...`) |
+| `weakened` | a stricter matcher became a weaker one on the same subject, a bound moved the lenient way, `toBeCloseTo` lost digits; `assertAlmostEqual` allows a larger difference (fewer `places`, a bigger or newly added `delta`) |
+| `widened` | a number grew on a line naming a tolerance, inside an assertion or not (`EPSILON`, `tolerance`, `atol`, `rtol`, `TOL...`) |
 
 A stated reason is one line in the PR description: `Test change: <why this is right>` (20 or more characters). One line covers every finding in the PR, and the job summary lists what it covered.
 

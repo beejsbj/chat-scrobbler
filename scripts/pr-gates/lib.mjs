@@ -136,7 +136,7 @@ function missingTitles(removed, added, dialect) {
   const after = titlesOf(added)
   const gone = []
   for (const title of titlesOf(removed)) {
-    const at = after.findIndex(candidate => candidate === title || similar(candidate, title))
+    const at = after.findIndex(candidate => candidate === title || similar(dialect.name(candidate), dialect.name(title)))
     if (at >= 0) after.splice(at, 1)
     else gone.push(title)
   }
@@ -178,11 +178,25 @@ function splitArgs(text) {
   return parts
 }
 
+/** The line without a trailing comment; a marker inside a string stays. */
+function withoutComment(line, marker) {
+  let quote = ''
+  for (let i = 0; i < line.length; i++) {
+    if (line[i] === '\\') i++
+    else if (quote) { if (line[i] === quote) quote = '' }
+    else if ('\'"`'.includes(line[i])) quote = line[i]
+    else if (line.startsWith(marker, i)) return line.slice(0, i)
+  }
+  return line
+}
+
 /** One assertion on a line: expect(subject).not.matcher(args), or a continuation ".matcher(args)". */
 function parseAssertion(line) {
-  const whole = line.trim().match(/^expect(?:\.soft)?\((.*)\)\s*\.\s*(not\s*\.\s*)?(\w+)\((.*)\)\s*;?\s*$/)
-  if (whole) return { subject: whole[1].replace(/\s+/g, ''), negated: Boolean(whole[2]), matcher: whole[3], args: splitArgs(whole[4]) }
-  const rest = line.trim().match(/^\.\s*(not\s*\.\s*)?(\w+)\((.*)\)\s*;?\s*$/)
+  const text = withoutComment(line, '//').trim()
+  const whole = text.match(/^(?:(?:await|return)\s+)?expect(?:\.soft)?\((.*)\)\s*(\.\s*(?:resolves|rejects)\s*)?\.\s*(not\s*\.\s*)?(\w+)\((.*)\)\s*;?$/)
+  // resolves/rejects is part of what is asserted about, so it belongs to the subject.
+  if (whole) return { subject: `${whole[1]}${whole[2] ?? ''}`.replace(/\s+/g, ''), negated: Boolean(whole[3]), matcher: whole[4], args: splitArgs(whole[5]) }
+  const rest = text.match(/^(?:\.\s*(?:resolves|rejects)\s*)?\.\s*(not\s*\.\s*)?(\w+)\((.*)\)\s*;?$/)
   if (rest) return { subject: null, negated: Boolean(rest[1]), matcher: rest[2], args: splitArgs(rest[3]) }
   return null
 }
@@ -255,26 +269,40 @@ const pyRank = name => PY_EXACT.has(name) ? 3 : PY_PARTIAL.has(name) ? 2 : 1
 
 /** One whole assertion on a line: self.assertX(subject, ...). */
 function parsePyAssertion(line) {
-  const whole = line.trim().match(/^self\.(assert\w+)\((.*)\)$/)
+  const whole = withoutComment(line, '#').trim().match(/^self\.(assert\w+)\((.*)\)$/)
   if (!whole) return null
   const [subject = '', ...args] = splitArgs(whole[2])
   return { subject: subject.replace(/\s+/g, ''), matcher: whole[1], args }
 }
 
+const keyword = (assertion, name) => assertion.args.map(a => a.match(new RegExp(`^${name}\\s*=\\s*(.+)$`))?.[1]).find(Boolean)
+
+/**
+ * The difference an assertAlmostEqual allows: `delta`, else half a unit in the last of `places`
+ * (keyword or third positional argument, 7 by default). Null when it is not a literal.
+ */
+function allowance(assertion) {
+  const delta = keyword(assertion, 'delta')
+  if (delta !== undefined) {
+    const value = asNumber(delta)
+    return value === null ? null : { value, label: `delta=${delta}` }
+  }
+  const positional = assertion.args[1]?.includes('=') ? undefined : assertion.args[1]
+  const text = keyword(assertion, 'places') ?? positional
+  const places = text === undefined || text === 'None' ? 7 : asNumber(text)
+  return places === null ? null : { value: 0.5 * 10 ** -places, label: `places=${places}` }
+}
+
 function pyWeakening(before, after) {
   if (pyRank(after.matcher) < pyRank(before.matcher)) return `${before.matcher} became ${after.matcher}`
   if (before.matcher !== 'assertAlmostEqual' || after.matcher !== 'assertAlmostEqual') return null
-  const option = (assertion, name) => asNumber(assertion.args.map(a => a.match(new RegExp(`^${name}\\s*=\\s*(.+)$`))?.[1]).find(Boolean))
-  const [bd, ad] = [option(before, 'delta'), option(after, 'delta')]
-  if (bd !== null && ad !== null && ad > bd) return `assertAlmostEqual delta widened from ${bd} to ${ad}`
-  const [bp, ap] = [option(before, 'places'), option(after, 'places')]
-  if (ap !== null && ap < (bp ?? 7)) return `assertAlmostEqual places lowered from ${bp ?? 7} to ${ap}`
-  return null
+  const [was, now] = [allowance(before), allowance(after)]
+  return was && now && now.value > was.value ? `assertAlmostEqual loosened from ${was.label} to ${now.label}` : null
 }
 
 const JS = {
   skip: SKIP, testCase: CASE, assertion: ASSERTION, title: new RegExp(TITLE.source, 'g'),
-  code, parse: parseAssertion, weakening,
+  code, parse: parseAssertion, weakening, name: title => title,
 }
 const PYTHON = {
   skip: PY_SKIP,
@@ -283,6 +311,8 @@ const PYTHON = {
   title: /^[ \t]*(?:async[ \t]+)?(def)[ \t]+(test\w*)/gm,
   code: lines => lines.filter(line => !/^\s*#/.test(line)),
   parse: parsePyAssertion, weakening: pyWeakening,
+  // every Python title starts test_, which says nothing about whether two are the same test
+  name: title => title.replace(/^test_?/, ''),
 }
 
 /**
@@ -328,14 +358,15 @@ export function analyzeTestDiff(diff, isTestFile = path => TEST_FILE.test(path))
         for (const index of unused) {
           const after = hunk.added[index]
           const a = dialect.parse(after)
-          if (b && a && a.subject === b.subject) {
-            unused.delete(index)
-            const why = dialect.weakening(b, a)
-            if (why) add({ kind: 'weakened', detail: `${why}: ${after.trim().slice(0, 90)}` })
-            break
-          }
-          const why = !b && !a ? toleranceWidened(before, after) : null
-          if (why) { unused.delete(index); add({ kind: 'widened', detail: why }); break }
+          const sameSubject = Boolean(b && a && a.subject === b.subject)
+          const weaker = sameSubject ? dialect.weakening(b, a) : null
+          // A tolerance can sit inside an assertion (in its subject or arguments), so every pair is checked.
+          const wider = weaker ? null : toleranceWidened(before, after)
+          if (!sameSubject && !wider) continue
+          unused.delete(index)
+          if (weaker) add({ kind: 'weakened', detail: `${weaker}: ${after.trim().slice(0, 90)}` })
+          if (wider) add({ kind: 'widened', detail: wider })
+          break
         }
       }
     }

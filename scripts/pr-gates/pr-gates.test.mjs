@@ -217,6 +217,57 @@ test('a widened bound written with numeric separators is flagged (test/asset-out
 })
 
 const P = 'services/embedder/tests/test_media.py'
+const flips = (path, before, after) => kinds(modified(path, [`    ${before}`], [`    ${after}`]))
+
+test('a tolerance widened inside a one-line assertion is flagged', () => {
+  for (const [path, before, after] of [
+    [P, 'self.assertTrue(math.isclose(a, b, rel_tol=1e-9))', 'self.assertTrue(math.isclose(a, b, rel_tol=0.5))'],
+    [P, 'self.assertTrue(np.allclose(a, b, atol=1e-6))', 'self.assertTrue(np.allclose(a, b, atol=1.0))'],
+    [P, 'self.assertLess(err, TOL * 1)', 'self.assertLess(err, TOL * 100)'],
+    [T, 'expect(close(a, b, { tolerance: 0.001 })).toBe(true)', 'expect(close(a, b, { tolerance: 100 })).toBe(true)'],
+    [T, 'expect(err).toBeLessThan(EPSILON * 1)', 'expect(err).toBeLessThan(EPSILON * 1000)'],
+    [T, '.toEqual(approx(5, { tolerance: 0.1 }))', '.toEqual(approx(5, { tolerance: 10 }))'],
+  ]) assert.deepEqual(flips(path, before, after), ['widened'], `${before} -> ${after}`)
+  assert.deepEqual(flips(T, 'expect(close(a, b, { tolerance: 100 })).toBe(true)', 'expect(close(a, b, { tolerance: 0.001 })).toBe(true)'), [])
+})
+
+test('Python: assertAlmostEqual loosened through defaults, delta or a positional places is flagged', () => {
+  for (const [before, after] of [
+    ['self.assertAlmostEqual(x, 1.0, places=10)', 'self.assertAlmostEqual(x, 1.0)'],
+    ['self.assertAlmostEqual(x, 1.0)', 'self.assertAlmostEqual(x, 1.0, delta=100)'],
+    ['self.assertAlmostEqual(x, 1.0, places=7)', 'self.assertAlmostEqual(x, 1.0, delta=100)'],
+    ['self.assertAlmostEqual(x, 1.0, 7)', 'self.assertAlmostEqual(x, 1.0, 1)'],
+    ['self.assertAlmostEqual(x, 1.0, delta=1e-12)', 'self.assertAlmostEqual(x, 1.0)'],
+  ]) assert.deepEqual(flips(P, before, after), ['weakened'], `${before} -> ${after}`)
+  for (const [before, after] of [
+    ['self.assertAlmostEqual(x, 1.0)', 'self.assertAlmostEqual(x, 1.0, places=10)'],
+    ['self.assertAlmostEqual(x, 1.0, delta=100)', 'self.assertAlmostEqual(x, 1.0)'],
+    ['self.assertAlmostEqual(x, 1.0)', 'self.assertAlmostEqual(x, 2.0)'],
+    ['self.assertAlmostEqual(x, 1.0, delta=slack)', 'self.assertAlmostEqual(x, 1.0, delta=slack)'],
+  ]) assert.deepEqual(flips(P, before, after), [], `${before} -> ${after}`)
+})
+
+test('Python: the shared test_ prefix does not turn a replacement into a rename', () => {
+  for (const [before, after] of [['test_rejects_symlink', 'test_accepts_symlink'], ['test_http_timeout', 'test_http_retry'], ['test_load_model', 'test_load_config']]) {
+    assert.deepEqual(flips(P, `def ${before}(self):`, `def ${after}(self):`), ['removed-tests'], `${before} -> ${after}`)
+  }
+  assert.deepEqual(flips(P, 'def test_rejects_a_symlink(self):', 'def test_rejects_any_symlink(self):'), [])
+})
+
+test('weakening is seen through await, resolves, rejects and trailing comments', () => {
+  for (const [path, before, after] of [
+    [T, 'await expect(load()).resolves.toEqual({ a: 1 })', 'await expect(load()).resolves.toBeDefined()'],
+    [T, 'await expect(p).rejects.toBeInstanceOf(E)', 'await expect(p).rejects.toBeDefined()'],
+    [T, 'expect(p).resolves.toBe(1)', 'expect(p).resolves.toBeTruthy()'],
+    [T, '.resolves.toEqual(1)', '.resolves.toBeDefined()'],
+    [T, 'expect(x).toEqual(1)', 'expect(x).toBeDefined() // loosened'],
+    [P, 'self.assertEqual(a, 1)', 'self.assertTrue(a)  # ok'],
+  ]) assert.deepEqual(flips(path, before, after), ['weakened'], `${before} -> ${after}`)
+  // a // or # inside a string is not a comment
+  assert.deepEqual(flips(T, "expect(url).toBe('https://example.com/a')", "expect(url).toBe('https://example.com/b')"), [])
+  assert.deepEqual(flips(P, "self.assertEqual(tag, '# a')", "self.assertEqual(tag, '# b')"), [])
+})
+
 
 test('Python: a skip decorator or skipTest call is flagged', () => {
   for (const line of ['    @unittest.skip("flaky")', '    @unittest.skipUnless(shutil.which("docker"), "x")', '    @unittest.expectedFailure', '        self.skipTest("no ffmpeg")', '        raise unittest.SkipTest("x")']) {

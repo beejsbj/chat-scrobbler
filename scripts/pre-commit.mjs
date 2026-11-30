@@ -9,18 +9,20 @@ import { dirname, resolve } from 'node:path'
 import { pathToFileURL, fileURLToPath } from 'node:url'
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..')
-const NOT_CODE = /\.(?:md|txt|png|jpe?g|gif|svg|webp|ico)$|^docs\/|^LICENSE$/
+// No .txt: services/embedder/requirements.txt is what its image installs from.
+const NOT_CODE = /\.(?:md|png|jpe?g|gif|svg|webp|ico)$|^docs\/|^LICENSE$/
 const PYTHON = /\.py$|^ruff\.toml$/
 // Not .json receipts or prose: what the embedder's unittest suite can be broken by.
 const EMBEDDER = /^services\/embedder\/(?!verification\/)|^test\/support\/.*\.py$|^(?:docker-compose[\w.-]*\.yml|\.env\.example)$/
 
-export function stagedFiles() {
-  return execFileSync('git', ['diff', '--cached', '--name-only', '--no-renames', '-z'], { cwd: root, encoding: 'utf8' })
+/** Staged paths, and those among them that are gone. A rename counts as a deletion plus an addition. */
+export function stagedFiles(filter = 'ACDMRT') {
+  return execFileSync('git', ['diff', '--cached', '--name-only', '--no-renames', `--diff-filter=${filter}`, '-z'], { cwd: root, encoding: 'utf8' })
     .split('\0').filter(Boolean)
 }
 
 /** The checks to run for a set of staged files, in order. Empty when only docs or images are staged. */
-export function plan(files) {
+export function plan(files, deleted = []) {
   // Deleted files count: removing a module can break its importers.
   const code = files.filter(file => !NOT_CODE.test(file))
   if (!code.length) return []
@@ -28,13 +30,20 @@ export function plan(files) {
   const steps = [bun('lint', 'run', 'lint')]
   if (code.some(file => PYTHON.test(file))) steps.push(bun('lint (python)', 'run', 'lint:py'))
   steps.push(bun('type check', 'run', 'typecheck'))
-  steps.push(bun('related tests', 'test', '--changed=HEAD', '--pass-with-no-tests'))
-  if (code.some(file => EMBEDDER.test(file))) steps.push(bun('embedder tests', 'run', 'test:embedder'))
+  // `bun test --changed` selects nothing for a module that is gone, so run everything then.
+  steps.push(deleted.some(file => !NOT_CODE.test(file))
+    ? bun('all tests (code was deleted or renamed)', 'test')
+    : bun('related tests', 'test', '--changed=HEAD', '--pass-with-no-tests'))
+  if (code.some(file => EMBEDDER.test(file))) {
+    // The suite skips its ffmpeg and Compose tests when those are missing: fail instead.
+    steps.push({ name: 'embedder tools', command: 'sh', args: ['-c', 'ffmpeg -version >/dev/null && ffprobe -version >/dev/null && docker compose version >/dev/null'] })
+    steps.push(bun('embedder tests', 'run', 'test:embedder'))
+  }
   return steps
 }
 
 function main() {
-  const steps = plan(stagedFiles())
+  const steps = plan(stagedFiles(), stagedFiles('D'))
   if (!steps.length) { console.log('pre-commit: nothing staged, or only docs and images: skipping checks.'); return 0 }
   if (!existsSync(resolve(root, 'node_modules/@biomejs/biome'))) {
     console.error('pre-commit: dependencies are missing, so the checks cannot run. Run `bun install --frozen-lockfile` (or skip once with `git commit --no-verify`; CI still runs them).')

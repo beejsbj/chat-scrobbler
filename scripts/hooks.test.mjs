@@ -1,4 +1,6 @@
 import { readFileSync } from 'node:fs'
+import { dirname } from 'node:path'
+import { fileURLToPath } from 'node:url'
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { install } from './install-hooks.mjs'
@@ -6,6 +8,7 @@ import { compare, countByFile, parseReport } from './lint/biome-ratchet.mjs'
 import { plan } from './pre-commit.mjs'
 
 const names = files => plan(files).map(step => step.name)
+const root = fileURLToPath(new URL('..', import.meta.url)).replace(/\/$/, '')
 
 test('a docs-and-images commit skips every check', () => {
   assert.deepEqual(names(['README.md', 'docs/EMBEDDINGS.md', 'packages/extension/static/icons/icon16.png', 'LICENSE']), [])
@@ -17,16 +20,34 @@ test('a TypeScript commit runs lint, the type check and related tests', () => {
 })
 
 test('an embedder change also runs ruff and the embedder suite', () => {
-  assert.deepEqual(names(['services/embedder/media.py']), ['lint', 'lint (python)', 'type check', 'related tests', 'embedder tests'])
+  assert.deepEqual(names(['services/embedder/media.py']), ['lint', 'lint (python)', 'type check', 'related tests', 'embedder tools', 'embedder tests'])
   assert.ok(names(['docker-compose.yml']).includes('embedder tests'))
   assert.ok(!names(['services/embedder/verification/receipt.json']).includes('embedder tests'))
   assert.ok(!names(['services/embedder/README.md', 'src/config.ts']).includes('embedder tests'))
+})
+
+test('deleting or renaming code runs the whole suite, because related-test selection sees nothing', () => {
+  assert.deepEqual(plan(['src/a.ts'], ['src/a.ts']).at(-1), { name: 'all tests (code was deleted or renamed)', command: 'bun', args: ['test'] })
+  assert.deepEqual(plan(['src/a.ts', 'docs/x.md'], ['docs/x.md']).at(-1).args, ['test', '--changed=HEAD', '--pass-with-no-tests'])
+})
+
+test('a requirements file is not docs', () => {
+  assert.ok(names(['services/embedder/requirements.txt']).includes('embedder tests'))
+})
+
+test('the embedder suite does not run with tools missing, because its tests would skip themselves', () => {
+  const steps = plan(['services/embedder/media.py'])
+  const at = steps.findIndex(step => step.name === 'embedder tools')
+  assert.equal(steps[at + 1].name, 'embedder tests')
+  assert.match(steps[at].args.join(' '), /ffmpeg.*ffprobe.*docker compose version/)
 })
 
 function fakeGit(config) {
   const calls = []
   const git = (...args) => {
     calls.push(args.join(' '))
+    if (args.includes('--show-toplevel')) return `${config.toplevel ?? root}\n`
+    if (args.includes('--git-path')) return 'hooks-dir\n'
     if (args[0] === 'config' && args[1] === '--get') { if (config.hooksPath) return config.hooksPath; throw new Error('unset') }
     return ''
   }
@@ -35,13 +56,23 @@ function fakeGit(config) {
 
 test('installing points git at .githooks once, and leaves another hooksPath alone', () => {
   let fake = fakeGit({})
-  assert.equal(install({ env: {}, git: fake.git, exists: () => true }), 'installed')
+  assert.equal(install({ env: {}, git: fake.git, exists: () => true, hooks: () => [] }), 'installed')
   assert.ok(fake.calls.includes('config core.hooksPath .githooks'))
   fake = fakeGit({ hooksPath: '.githooks' })
   assert.equal(install({ env: {}, git: fake.git, exists: () => true }), 'already installed')
   fake = fakeGit({ hooksPath: '/somewhere/else' })
   assert.match(install({ env: {}, git: fake.git, exists: () => true }), /already \/somewhere\/else/)
   assert.ok(!fake.calls.some(call => call.startsWith('config core.hooksPath')))
+})
+
+test('installing leaves existing hooks and an enclosing repository alone', () => {
+  let fake = fakeGit({})
+  assert.match(install({ env: {}, git: fake.git, exists: () => true, hooks: () => ['pre-commit.sample', 'pre-commit'] }), /^skipped: .*pre-commit/)
+  fake = fakeGit({ toplevel: dirname(root) })
+  assert.match(install({ env: {}, git: fake.git, exists: () => true, hooks: () => [] }), /^skipped: .*another repository/)
+  assert.ok(!fake.calls.some(call => call.startsWith('config core.hooksPath')))
+  fake = fakeGit({})
+  assert.equal(install({ env: {}, git: fake.git, exists: () => true, hooks: () => ['pre-commit.sample'] }), 'installed')
 })
 
 test('installing does nothing in CI or without .githooks', () => {

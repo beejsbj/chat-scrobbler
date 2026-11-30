@@ -13,7 +13,8 @@ while read -r _ local_sha _ remote_sha; do
   [ "$local_sha" = "$zero" ] && continue # deleting a ref
   if [ "$remote_sha" = "$zero" ]; then
     # A new branch: scan every commit that no remote-tracking branch has yet. Works with no origin/HEAD and any default branch.
-    oldest=$(git rev-list "$local_sha" --not --remotes | tail -n 1)
+    # --topo-order: without it, skewed commit dates can put a commit other than the oldest last.
+    oldest=$(git rev-list --topo-order "$local_sha" --not --remotes | tail -n 1)
     [ -n "$oldest" ] || continue # nothing new
     base=$(git rev-parse -q --verify "$oldest^" || git hash-object -t tree /dev/null)
     new="$local_sha --not --remotes"
