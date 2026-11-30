@@ -55,3 +55,4 @@ A stated reason is one line in the PR description: `Test change: <why this is ri
 ## Making the checks required
 
 A failing workflow blocks nothing until `main` requires it. Required checks and resolved conversations are a repository setting that needs an admin; [#25](https://github.com/beejsbj/chat-scrobbler/issues/25) records what is enforced.
+Practice line.
