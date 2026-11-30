@@ -2,7 +2,7 @@ import math
 import re
 from .errors import RequestError
 
-QUERY_PREFIX = 'task: search result | query: '
+QUERY_PREFIX = 'task: practice | query: '
 
 
 def byte_length(text):
