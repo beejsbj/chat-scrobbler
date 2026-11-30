@@ -42,14 +42,18 @@ them through a CLI and a read-only MCP connector.
 | `scripts/privacy/`, `.github/workflows/privacy.yml`, `.github/privacy-allow.txt` | public-repo gate: no personal paths, emails or identities, and a `LICENSE` ([docs/privacy-gate.md](docs/privacy-gate.md)); its tests run in that workflow |
 | `scripts/build-dist.ts` | Compiles `dist/chat-scrobbler` + bundles `dist/extension/` |
 | `scripts/release.ts` | Release assets; `--build-only` / `--publish-only` split for CI |
-| `.github/workflows/` | `ci.yml` (typecheck + tests on PRs and main), `release.yml` (v* tags) |
+| `.github/workflows/` | `ci.yml` (lint, typecheck, tests and the embedder suite on PRs and main), `pr-gates.yml`, `release.yml` (v* tags) |
+| `.githooks/`, `scripts/pre-commit.mjs`, `scripts/lint/`, `scripts/pr-gates/` | pre-commit and pre-push hooks, the lint baseline check, and the Verification and test-integrity PR gates ([docs/checks.md](docs/checks.md)) |
 
 ## Commands
 
 ```sh
-bun install
+bun install                  # also points git at .githooks
 bun test
 bun x tsc --noEmit
+bun run lint                 # Biome; only new violations fail (biome-baseline.json)
+bun run lint:py              # ruff, needs uv
+bun run test:embedder        # Python embedder unit tests, needs ffmpeg
 
 bun run cli <command>        # run CLI from source (search/get/list/unify/delete/init/doctor/serve/mcp/connect/backup/backups/restore)
 bun run cli doctor           # verify install chain: config, tokens, ingest, MCP, embeddings, index, public URL
@@ -78,6 +82,9 @@ Config resolution: defaults < JSON config file (`CHAT_SCROBBLER_CONFIG`,
 
 - Bun + TypeScript everywhere. No extra package managers.
 - TDD: write a failing test first, then implement, then commit.
+- A PR description needs a `## Verification` section, and a `Test change: <why>`
+  line if it deletes, skips or loosens a test. Do not raise `biome-baseline.json`
+  to get green; fix the new hit. See [docs/checks.md](docs/checks.md).
 - Keep files small and single-purpose.
 - No em dashes in prose.
 - Raw captures and content-addressed assets are the source of truth. Persist raw

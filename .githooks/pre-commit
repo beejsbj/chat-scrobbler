@@ -1,0 +1,6 @@
+#!/bin/sh
+# Pre-commit: lint, type-check and the tests related to what is staged.
+# Installed by `bun install` (scripts/install-hooks.mjs sets core.hooksPath).
+# Skip once with `git commit --no-verify`; CI runs the same checks and the full suite.
+command -v bun >/dev/null 2>&1 || { echo "pre-commit: bun is not on PATH, so the checks cannot run (skip once with git commit --no-verify)." >&2; exit 1; }
+exec bun "$(git rev-parse --show-toplevel)/scripts/pre-commit.mjs"

@@ -14,6 +14,28 @@ jobs:
       - uses: oven-sh/setup-bun@v2
         with:
           bun-version: 1.3.14
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - uses: astral-sh/setup-uv@v6
       - run: bun install --frozen-lockfile
+      - run: bun run lint
+      - run: bun run lint:py
       - run: bun x tsc --noEmit
+      # Includes the tests for the hooks, the lint ratchet, the PR gates and the privacy scan.
       - run: bun test
+
+  # The Python embedder's unit tests. They use fake engines (no model, no litert-lm), real
+  # ffmpeg on synthetic media, and `docker compose config` to render the deployment plans.
+  embedder:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: sudo apt-get update && sudo apt-get install -y --no-install-recommends ffmpeg
+      # Both are skipped by the suite when missing, so a missing tool must fail here instead.
+      - run: ffmpeg -version && ffprobe -version && docker compose version
+      - run: python3 -B -m unittest discover -s services/embedder/tests -v
