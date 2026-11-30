@@ -39,3 +39,11 @@ jobs:
       # Both are skipped by the suite when missing, so a missing tool must fail here instead.
       - run: ffmpeg -version && ffprobe -version && docker compose version
       - run: python3 -B -m unittest discover -s services/embedder/tests -v
+
+  docker-image:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - run: docker build -t practice .
+      - run: docker run --rm practice chat-scrobbler --help
