@@ -210,6 +210,12 @@ test('a test whose title is wrapped onto the next line is still seen when remove
   assert.ok(found.some(f => f.kind === 'removed-tests' && /keeps the raw capture/.test(f.detail)), JSON.stringify(found))
 })
 
+test('a widened bound written with numeric separators is flagged (test/asset-outcomes.test.ts writes 2_000)', () => {
+  assert.deepEqual(kinds(modified(T, ['    expect(size).toBeLessThan(2_000);'], ['    expect(size).toBeLessThan(20_000);'])), ['weakened'])
+  assert.deepEqual(kinds(modified(T, ['    expect(size).toBeLessThan(20_000);'], ['    expect(size).toBeLessThan(2_000);'])), [])
+  assert.deepEqual(kinds(modified(T, ['const TOLERANCE_MS = 1_000'], ['const TOLERANCE_MS = 9_000'])), ['widened'])
+})
+
 const P = 'services/embedder/tests/test_media.py'
 
 test('Python: a skip decorator or skipTest call is flagged', () => {

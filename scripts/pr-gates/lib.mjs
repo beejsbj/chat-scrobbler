@@ -187,7 +187,9 @@ function parseAssertion(line) {
   return null
 }
 
-const asNumber = text => (text !== undefined && /^-?(?:\d+\.?\d*|\.\d+)(?:e[+-]?\d+)?$/i.test(text.trim())) ? Number(text) : null
+// 2_000 and 2000 are the same number.
+const plain = text => text.replace(/(?<=\d)_(?=\d)/g, '')
+const asNumber = text => (text !== undefined && /^-?(?:\d+\.?\d*|\.\d+)(?:e[+-]?\d+)?$/i.test(plain(text).trim())) ? Number(plain(text)) : null
 const UPPER = new Set(['toBeLessThan', 'toBeLessThanOrEqual'])
 const LOWER = new Set(['toBeGreaterThan', 'toBeGreaterThanOrEqual'])
 const STRICT = new Set(['toBeLessThan', 'toBeGreaterThan'])
@@ -223,7 +225,8 @@ function weakening(before, after) {
 const label = ({ negated, matcher }) => `${negated ? 'not.' : ''}${matcher}`
 
 /** A line pair that differs only in numbers, where a tolerance-named number grew. */
-function toleranceWidened(before, after) {
+function toleranceWidened(rawBefore, rawAfter) {
+  const [before, after] = [plain(rawBefore), plain(rawAfter)]
   if (!TOLERANCE_NAME.test(before) || !TOLERANCE_NAME.test(after)) return null
   const skeleton = text => text.replace(NUMBER, '#').replace(/\s+/g, ' ').trim()
   if (skeleton(before) !== skeleton(after)) return null
