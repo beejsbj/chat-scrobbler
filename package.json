@@ -14,13 +14,19 @@
     "build:extension": "bun run packages/extension/scripts/build.ts",
     "build:dist": "bun run scripts/build-dist.ts",
     "release": "bun run scripts/release.ts",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "lint": "bun scripts/lint/biome-ratchet.mjs",
+    "lint:baseline": "bun scripts/lint/biome-ratchet.mjs --update",
+    "lint:py": "uvx ruff@0.14.6 check .",
+    "test:embedder": "python3 -B -m unittest discover -s services/embedder/tests",
+    "prepare": "test ! -f scripts/install-hooks.mjs || bun scripts/install-hooks.mjs"
   },
   "dependencies": {
     "@modelcontextprotocol/sdk": "^1.0.0",
     "zod": "^3.23.0"
   },
   "devDependencies": {
+    "@biomejs/biome": "2.6.9",
     "bun-types": "latest",
     "typescript": "^5.5.0"
   }

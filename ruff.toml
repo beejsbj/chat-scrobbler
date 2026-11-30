@@ -1,0 +1,3 @@
+# Python is services/embedder and test/support. Ruff's default rules (pyflakes and the
+# error subset of pycodestyle). The code was clean after three small fixes, so no baseline.
+target-version = "py312"
