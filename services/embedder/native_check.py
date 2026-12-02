@@ -1,7 +1,6 @@
 """One finite native parity/RSS run, using only existing synthetic spike data."""
 import json
 import os
-from pathlib import Path
 import resource
 import subprocess
 import sys

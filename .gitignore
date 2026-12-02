@@ -18,6 +18,8 @@ notes/
 
 # Tooling / OS
 node_modules/
+# Agent worktrees nested in the checkout; lint and ruff skip what git ignores.
+.claude/worktrees/
 packages/extension/build/
 .DS_Store
 *.log

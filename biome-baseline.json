@@ -1,0 +1,588 @@
+{
+  "packages/extension/src/asset-pointer-cache.ts": {
+    "lint/style/noNonNullAssertion": 1,
+    "lint/suspicious/noExplicitAny": 1
+  },
+  "packages/extension/src/background.ts": {
+    "lint/complexity/useLiteralKeys": 3,
+    "lint/style/noNonNullAssertion": 2,
+    "lint/suspicious/noExplicitAny": 13,
+    "lint/suspicious/noImplicitAnyLet": 2
+  },
+  "packages/extension/src/chrome-api.ts": {
+    "lint/suspicious/noExplicitAny": 1
+  },
+  "packages/extension/src/content.ts": {
+    "lint/style/noNonNullAssertion": 4,
+    "lint/suspicious/noExplicitAny": 3
+  },
+  "packages/extension/src/credentials.ts": {
+    "lint/suspicious/noExplicitAny": 1
+  },
+  "packages/extension/src/install-id.ts": {
+    "lint/suspicious/noExplicitAny": 1
+  },
+  "packages/extension/src/keeper-tabs.ts": {
+    "lint/suspicious/noExplicitAny": 11
+  },
+  "packages/extension/src/popup.ts": {
+    "lint/style/noNonNullAssertion": 15,
+    "lint/suspicious/noExplicitAny": 3,
+    "lint/suspicious/noGlobalIsNan": 1
+  },
+  "packages/extension/src/providers/asset-cache-client.ts": {
+    "lint/suspicious/noExplicitAny": 2
+  },
+  "packages/extension/src/providers/asset-fetch.ts": {
+    "lint/style/noNonNullAssertion": 1,
+    "lint/suspicious/noControlCharactersInRegex": 1
+  },
+  "packages/extension/src/providers/asset-outcomes.ts": {
+    "lint/suspicious/noExplicitAny": 3
+  },
+  "packages/extension/src/providers/asset-response.ts": {
+    "lint/complexity/noUselessEscapeInRegex": 3
+  },
+  "packages/extension/src/providers/asset-url.ts": {
+    "lint/suspicious/noControlCharactersInRegex": 1
+  },
+  "packages/extension/src/providers/assets.ts": {
+    "lint/correctness/noUnusedVariables": 1,
+    "lint/style/noNonNullAssertion": 5,
+    "lint/suspicious/noConfusingVoidType": 1,
+    "lint/suspicious/noExplicitAny": 3
+  },
+  "packages/extension/src/providers/capture-hash.ts": {
+    "lint/suspicious/noExplicitAny": 2
+  },
+  "packages/extension/src/providers/claude-assets.ts": {
+    "lint/suspicious/useIterableCallbackReturn": 2
+  },
+  "packages/extension/src/providers/detail-failure-streak.ts": {
+    "lint/style/noNonNullAssertion": 1
+  },
+  "packages/extension/src/providers/gemini-assets.ts": {
+    "lint/suspicious/useIterableCallbackReturn": 2
+  },
+  "packages/extension/src/providers/gemini.ts": {
+    "lint/complexity/useOptionalChain": 1,
+    "lint/performance/useDomNodeTextContent": 1,
+    "lint/style/noNonNullAssertion": 2,
+    "lint/style/useTemplate": 1
+  },
+  "packages/extension/src/providers/sync-failures.ts": {
+    "lint/style/noNonNullAssertion": 1
+  },
+  "packages/extension/src/providers/types.ts": {
+    "lint/suspicious/noConfusingVoidType": 1
+  },
+  "packages/extension/src/recent-captures.ts": {
+    "lint/style/useTemplate": 1
+  },
+  "packages/extension/src/sidebar/index.ts": {
+    "lint/style/noNonNullAssertion": 6
+  },
+  "packages/extension/static/logo.svg": {
+    "lint/a11y/noSvgWithoutTitle": 1
+  },
+  "packages/extension/static/popup.html": {
+    "lint/a11y/useHtmlLang": 1
+  },
+  "packages/ingest/src/asset-backfill.ts": {
+    "lint/suspicious/noExplicitAny": 2
+  },
+  "packages/ingest/src/health.ts": {
+    "lint/style/useImportType": 1
+  },
+  "packages/ingest/src/pipeline.ts": {
+    "lint/suspicious/noImplicitAnyLet": 1
+  },
+  "packages/ingest/src/server.ts": {
+    "lint/complexity/useOptionalChain": 1,
+    "lint/style/useImportType": 3
+  },
+  "scripts/benchmark-search-review.ts": {
+    "lint/style/noNonNullAssertion": 1
+  },
+  "scripts/benchmark-search-round2.ts": {
+    "lint/style/noNonNullAssertion": 4
+  },
+  "scripts/measure-backfill-round4.ts": {
+    "lint/style/noNonNullAssertion": 3,
+    "lint/style/useTemplate": 1,
+    "lint/suspicious/noExplicitAny": 6
+  },
+  "scripts/privacy/privacy-scan.mjs": {
+    "lint/complexity/noCommaOperator": 1,
+    "lint/style/useTemplate": 1,
+    "lint/suspicious/useIterableCallbackReturn": 1
+  },
+  "scripts/privacy/privacy-scan.test.mjs": {
+    "lint/complexity/useLiteralKeys": 1,
+    "lint/correctness/noUnusedImports": 1
+  },
+  "src/backup/raw.ts": {
+    "lint/complexity/noUselessEscapeInRegex": 2
+  },
+  "src/cli/assets.ts": {
+    "lint/style/noNonNullAssertion": 1,
+    "lint/suspicious/noExplicitAny": 3
+  },
+  "src/cli/chat-scrobbler.ts": {
+    "lint/style/noNonNullAssertion": 1,
+    "lint/style/useTemplate": 2,
+    "lint/suspicious/noFallthroughSwitchClause": 1
+  },
+  "src/cli/commands.ts": {
+    "lint/correctness/noUnusedImports": 1,
+    "lint/style/noNonNullAssertion": 3,
+    "lint/style/useTemplate": 1
+  },
+  "src/cli/embed-backfill.ts": {
+    "lint/style/noNonNullAssertion": 3
+  },
+  "src/cli/prune-embeddings.ts": {
+    "lint/style/noNonNullAssertion": 3
+  },
+  "src/config.ts": {
+    "lint/suspicious/noExplicitAny": 1
+  },
+  "src/core/asset-backfill.ts": {
+    "lint/complexity/noUselessEscapeInRegex": 1,
+    "lint/suspicious/noExplicitAny": 1,
+    "lint/suspicious/noImplicitAnyLet": 1
+  },
+  "src/indexer/active-vector-cache.ts": {
+    "lint/style/noNonNullAssertion": 7,
+    "lint/suspicious/noAssignInExpressions": 2,
+    "lint/suspicious/noExplicitAny": 2
+  },
+  "src/indexer/backfill-scheduler.ts": {
+    "lint/style/noNonNullAssertion": 7,
+    "lint/suspicious/noAssignInExpressions": 1
+  },
+  "src/indexer/background-vector-migration.ts": {
+    "lint/suspicious/noAssignInExpressions": 1
+  },
+  "src/indexer/document-chunks.ts": {
+    "lint/style/noNonNullAssertion": 1
+  },
+  "src/indexer/embed-backfill.ts": {
+    "lint/style/noNonNullAssertion": 2
+  },
+  "src/indexer/embedding-failures.ts": {
+    "lint/suspicious/noExplicitAny": 1
+  },
+  "src/indexer/embedding-providers.ts": {
+    "lint/style/noNonNullAssertion": 1,
+    "lint/suspicious/noExplicitAny": 1
+  },
+  "src/indexer/literal-cache.ts": {
+    "lint/style/noNonNullAssertion": 1,
+    "lint/suspicious/noAssignInExpressions": 1,
+    "lint/suspicious/noExplicitAny": 1
+  },
+  "src/indexer/pending-embeddings.ts": {
+    "lint/suspicious/noExplicitAny": 4
+  },
+  "src/indexer/pending-reconciliation.ts": {
+    "lint/style/noNonNullAssertion": 3,
+    "lint/suspicious/noExplicitAny": 2
+  },
+  "src/indexer/query-priority-provider.ts": {
+    "lint/style/noNonNullAssertion": 1
+  },
+  "src/indexer/retry-skipped-embeddings.ts": {
+    "lint/style/noNonNullAssertion": 2
+  },
+  "src/indexer/sqlite.ts": {
+    "lint/correctness/noUnusedImports": 1,
+    "lint/suspicious/noExplicitAny": 8
+  },
+  "src/indexer/vector-store.ts": {
+    "lint/suspicious/noExplicitAny": 3
+  },
+  "src/monitor/asset-ignores.ts": {
+    "lint/suspicious/noExplicitAny": 7
+  },
+  "src/monitor/canonical.ts": {
+    "lint/style/noNonNullAssertion": 4
+  },
+  "src/monitor/config.ts": {
+    "lint/style/noNonNullAssertion": 1
+  },
+  "src/monitor/parse-state.ts": {
+    "lint/style/noNonNullAssertion": 1
+  },
+  "src/monitor/raw.ts": {
+    "lint/style/noNonNullAssertion": 1,
+    "lint/suspicious/noImplicitAnyLet": 1
+  },
+  "src/monitor/report.ts": {
+    "lint/style/noNonNullAssertion": 1,
+    "lint/suspicious/useIterableCallbackReturn": 1
+  },
+  "src/monitor/state.ts": {
+    "lint/style/noNonNullAssertion": 1
+  },
+  "src/parsers/captured-assets.ts": {
+    "lint/style/noNonNullAssertion": 1
+  },
+  "src/parsers/chatgpt-artifacts.ts": {
+    "lint/correctness/noSwitchDeclarations": 2,
+    "lint/suspicious/noExplicitAny": 4
+  },
+  "src/parsers/chatgpt-parts.ts": {
+    "lint/suspicious/noExplicitAny": 6
+  },
+  "src/parsers/chatgpt-references.ts": {
+    "lint/suspicious/noExplicitAny": 9,
+    "lint/suspicious/useIterableCallbackReturn": 1
+  },
+  "src/parsers/chatgpt.ts": {
+    "lint/style/noNonNullAssertion": 3,
+    "lint/suspicious/noExplicitAny": 2
+  },
+  "src/parsers/claude-parts.ts": {
+    "lint/suspicious/noExplicitAny": 1
+  },
+  "src/parsers/claude.ts": {
+    "lint/suspicious/noExplicitAny": 6,
+    "lint/suspicious/noGlobalIsNan": 1
+  },
+  "src/parsers/gemini-parts.ts": {
+    "lint/style/noNonNullAssertion": 1
+  },
+  "src/parsers/gemini-slots.ts": {
+    "lint/complexity/noCommaOperator": 1
+  },
+  "src/parsers/gemini-uploads.ts": {
+    "lint/style/noNonNullAssertion": 1
+  },
+  "src/parsers/parts.ts": {
+    "lint/style/useTemplate": 1
+  },
+  "src/parsers/render.ts": {
+    "lint/style/useTemplate": 2
+  },
+  "src/store/asset-hashes.ts": {
+    "lint/suspicious/noExplicitAny": 1,
+    "lint/suspicious/useIterableCallbackReturn": 2
+  },
+  "src/store/asset-references.ts": {
+    "lint/complexity/noUselessEscapeInRegex": 1,
+    "lint/suspicious/noExplicitAny": 1
+  },
+  "src/store/atomic-file.ts": {
+    "lint/correctness/noUnsafeFinally": 1
+  },
+  "src/store/delete.ts": {
+    "lint/style/noNonNullAssertion": 2,
+    "lint/suspicious/noExplicitAny": 1
+  },
+  "src/store/raw-catalog.ts": {
+    "lint/style/noNonNullAssertion": 1
+  },
+  "src/store/raw-latest.ts": {
+    "lint/complexity/noUselessEscapeInRegex": 1,
+    "lint/style/noNonNullAssertion": 2
+  },
+  "src/store/sessions.ts": {
+    "lint/complexity/noUselessEscapeInRegex": 1,
+    "lint/style/noNonNullAssertion": 2,
+    "lint/suspicious/noControlCharactersInRegex": 2
+  },
+  "test/asset-backfill.test.ts": {
+    "lint/correctness/noUnusedImports": 1,
+    "lint/style/noNonNullAssertion": 6,
+    "lint/suspicious/noExplicitAny": 14
+  },
+  "test/asset-capture-flow.test.ts": {
+    "lint/style/noNonNullAssertion": 2
+  },
+  "test/asset-dedup.test.ts": {
+    "lint/style/noNonNullAssertion": 10,
+    "lint/suspicious/noExplicitAny": 3
+  },
+  "test/asset-document-attachments.test.ts": {
+    "lint/style/noNonNullAssertion": 3,
+    "lint/suspicious/noExplicitAny": 6
+  },
+  "test/asset-download-cache.test.ts": {
+    "lint/suspicious/noExplicitAny": 12
+  },
+  "test/asset-embeddings.test.ts": {
+    "lint/suspicious/noExplicitAny": 2
+  },
+  "test/asset-ignore.test.ts": {
+    "lint/style/noNonNullAssertion": 1,
+    "lint/suspicious/noExplicitAny": 4
+  },
+  "test/asset-outcomes.test.ts": {
+    "lint/correctness/noUnusedFunctionParameters": 1,
+    "lint/style/noNonNullAssertion": 5,
+    "lint/suspicious/noExplicitAny": 20
+  },
+  "test/asset-redirects.test.ts": {
+    "lint/style/noNonNullAssertion": 1,
+    "lint/style/useTemplate": 3
+  },
+  "test/asset-security.test.ts": {
+    "lint/style/noNonNullAssertion": 1
+  },
+  "test/backfill-fencing.test.ts": {
+    "lint/style/noNonNullAssertion": 3
+  },
+  "test/backfill-lock.test.ts": {
+    "lint/style/noNonNullAssertion": 10
+  },
+  "test/backfill-scheduler.test.ts": {
+    "lint/style/noNonNullAssertion": 10
+  },
+  "test/background-vector-migration.test.ts": {
+    "lint/style/noNonNullAssertion": 10
+  },
+  "test/capture-failure-installs.test.ts": {
+    "lint/correctness/noUnusedImports": 1,
+    "lint/correctness/noUnusedVariables": 1,
+    "lint/suspicious/noExplicitAny": 3
+  },
+  "test/chatgpt-api.test.ts": {
+    "lint/suspicious/noExplicitAny": 10
+  },
+  "test/chatgpt-asset-capture.test.ts": {
+    "lint/style/noNonNullAssertion": 2,
+    "lint/suspicious/noExplicitAny": 2
+  },
+  "test/chatgpt-canvas.test.ts": {
+    "lint/suspicious/noExplicitAny": 1
+  },
+  "test/chatgpt-references.test.ts": {
+    "lint/suspicious/noExplicitAny": 3
+  },
+  "test/chunk-vector-store.test.ts": {
+    "lint/style/noNonNullAssertion": 2,
+    "lint/suspicious/noExplicitAny": 3
+  },
+  "test/claude-api.test.ts": {
+    "lint/suspicious/noExplicitAny": 3
+  },
+  "test/claude-asset-capture.test.ts": {
+    "lint/style/noNonNullAssertion": 2,
+    "lint/suspicious/noExplicitAny": 1
+  },
+  "test/claude-unknown-types.test.ts": {
+    "lint/style/useTemplate": 1,
+    "lint/suspicious/noExplicitAny": 4
+  },
+  "test/cli-backup.test.ts": {
+    "lint/correctness/noUnusedVariables": 3
+  },
+  "test/cli-doctor.test.ts": {
+    "lint/style/noNonNullAssertion": 1
+  },
+  "test/cli-embed-backfill.test.ts": {
+    "lint/style/noNonNullAssertion": 8
+  },
+  "test/cli-maintenance.test.ts": {
+    "lint/suspicious/noExplicitAny": 3
+  },
+  "test/compose-generic.test.ts": {
+    "lint/complexity/noUselessEscapeInRegex": 1,
+    "lint/suspicious/noExplicitAny": 4,
+    "lint/suspicious/noTemplateCurlyInString": 2
+  },
+  "test/config.test.ts": {
+    "lint/suspicious/noTemplateCurlyInString": 3
+  },
+  "test/delete-ingest-race.test.ts": {
+    "lint/style/noNonNullAssertion": 1,
+    "lint/suspicious/noExplicitAny": 8
+  },
+  "test/document-chunks.test.ts": {
+    "lint/style/noNonNullAssertion": 2
+  },
+  "test/embed-backfill.test.ts": {
+    "lint/suspicious/noExplicitAny": 4
+  },
+  "test/embedder-contract.test.ts": {
+    "lint/suspicious/noExplicitAny": 1
+  },
+  "test/embedding-providers.test.ts": {
+    "lint/correctness/noUnsafeOptionalChaining": 1,
+    "lint/style/useTemplate": 7
+  },
+  "test/extension-asset-backfill.test.ts": {
+    "lint/suspicious/noExplicitAny": 9
+  },
+  "test/extension-background.test.ts": {
+    "lint/correctness/noUnsafeOptionalChaining": 1,
+    "lint/correctness/noUnusedFunctionParameters": 1,
+    "lint/style/noNonNullAssertion": 1,
+    "lint/suspicious/noExplicitAny": 85
+  },
+  "test/extension-keeper-tabs.test.ts": {
+    "lint/style/noNonNullAssertion": 2,
+    "lint/suspicious/noExplicitAny": 17
+  },
+  "test/fork-branch.test.ts": {
+    "lint/correctness/noUnusedImports": 1,
+    "lint/style/noNonNullAssertion": 15
+  },
+  "test/gemini-api.test.ts": {
+    "lint/suspicious/noExplicitAny": 3
+  },
+  "test/gemini-asset-capture.test.ts": {
+    "lint/style/noNonNullAssertion": 1,
+    "lint/suspicious/noExplicitAny": 6
+  },
+  "test/gemini-authentication.test.ts": {
+    "lint/correctness/noUnusedVariables": 1,
+    "lint/style/noNonNullAssertion": 2
+  },
+  "test/gemini-data-urls.test.ts": {
+    "lint/style/noNonNullAssertion": 9,
+    "lint/suspicious/noExplicitAny": 5
+  },
+  "test/gemini-download-url-backfill.test.ts": {
+    "lint/style/noNonNullAssertion": 6,
+    "lint/style/useTemplate": 1,
+    "lint/suspicious/noExplicitAny": 11
+  },
+  "test/gemini-leftover-types.test.ts": {
+    "lint/suspicious/noExplicitAny": 17
+  },
+  "test/gemini-listing-wait.test.ts": {
+    "lint/style/noNonNullAssertion": 5,
+    "lint/style/useTemplate": 1
+  },
+  "test/gemini-media-retention.test.ts": {
+    "lint/style/noNonNullAssertion": 2,
+    "lint/suspicious/noExplicitAny": 2
+  },
+  "test/gemini-page-blobs.test.ts": {
+    "lint/style/noNonNullAssertion": 6,
+    "lint/style/useTemplate": 1,
+    "lint/suspicious/noExplicitAny": 2
+  },
+  "test/gemini-partial-listing.test.ts": {
+    "lint/style/noNonNullAssertion": 2
+  },
+  "test/gemini-rpc-listing.test.ts": {
+    "lint/style/noNonNullAssertion": 8,
+    "lint/style/useTemplate": 1
+  },
+  "test/gemini-unknown-types.test.ts": {
+    "lint/suspicious/noExplicitAny": 4
+  },
+  "test/gemini.test.ts": {
+    "lint/correctness/noUnusedVariables": 1,
+    "lint/style/noNonNullAssertion": 2,
+    "lint/style/useTemplate": 2
+  },
+  "test/ingest-spine.test.ts": {
+    "lint/suspicious/noExplicitAny": 5
+  },
+  "test/ingest.test.ts": {
+    "lint/suspicious/noExplicitAny": 1
+  },
+  "test/literal-race-round2.test.ts": {
+    "lint/suspicious/noExplicitAny": 1
+  },
+  "test/mcp-get-asset.test.ts": {
+    "lint/suspicious/noExplicitAny": 1
+  },
+  "test/mcp.test.ts": {
+    "lint/suspicious/noExplicitAny": 1
+  },
+  "test/monitor-asset-outcomes.test.ts": {
+    "lint/suspicious/noExplicitAny": 1
+  },
+  "test/monitor-recent-blocks.test.ts": {
+    "lint/style/useTemplate": 1
+  },
+  "test/monitor.test.ts": {
+    "lint/style/noNonNullAssertion": 1,
+    "lint/suspicious/noExplicitAny": 3
+  },
+  "test/oversized-assets.test.ts": {
+    "lint/style/noNonNullAssertion": 2,
+    "lint/suspicious/noExplicitAny": 9
+  },
+  "test/pending-embeddings.test.ts": {
+    "lint/style/noNonNullAssertion": 2,
+    "lint/suspicious/noExplicitAny": 1
+  },
+  "test/pending-reconciliation.test.ts": {
+    "lint/style/useTemplate": 3
+  },
+  "test/provider-asset-links.test.ts": {
+    "lint/style/noNonNullAssertion": 3,
+    "lint/suspicious/noExplicitAny": 18
+  },
+  "test/provider-authentication.test.ts": {
+    "lint/style/noNonNullAssertion": 3
+  },
+  "test/prune-embeddings.test.ts": {
+    "lint/style/noNonNullAssertion": 6
+  },
+  "test/query-priority-provider.test.ts": {
+    "lint/style/noNonNullAssertion": 2
+  },
+  "test/raw-restore-order.test.ts": {
+    "lint/complexity/useLiteralKeys": 1,
+    "lint/suspicious/noExplicitAny": 1
+  },
+  "test/raw-store.test.ts": {
+    "lint/style/useTemplate": 1,
+    "lint/suspicious/noExplicitAny": 3
+  },
+  "test/recent-captures.test.ts": {
+    "lint/style/noNonNullAssertion": 11,
+    "lint/suspicious/noExplicitAny": 1
+  },
+  "test/reference-only-images.test.ts": {
+    "lint/style/noNonNullAssertion": 1,
+    "lint/suspicious/noExplicitAny": 1
+  },
+  "test/reparse-races.test.ts": {
+    "lint/suspicious/noExplicitAny": 5
+  },
+  "test/reparse-unknown-types.test.ts": {
+    "lint/style/noNonNullAssertion": 3,
+    "lint/suspicious/noExplicitAny": 4
+  },
+  "test/reparse.test.ts": {
+    "lint/suspicious/noExplicitAny": 12
+  },
+  "test/serve-backfill.test.ts": {
+    "lint/style/noNonNullAssertion": 5
+  },
+  "test/sidebar-badges.test.ts": {
+    "lint/style/noNonNullAssertion": 4
+  },
+  "test/status-deleted-session.test.ts": {
+    "lint/suspicious/noExplicitAny": 5
+  },
+  "test/sync-error-classification.test.ts": {
+    "lint/style/noNonNullAssertion": 9,
+    "lint/suspicious/noExplicitAny": 7
+  },
+  "test/sync-resume.test.ts": {
+    "lint/style/noNonNullAssertion": 1,
+    "lint/suspicious/noExplicitAny": 1
+  },
+  "test/sync-retry-cursor.test.ts": {
+    "lint/style/noNonNullAssertion": 7,
+    "lint/suspicious/noExplicitAny": 1
+  },
+  "test/unknown-budget.test.ts": {
+    "lint/suspicious/noExplicitAny": 3
+  },
+  "test/vector-refresh-round2.test.ts": {
+    "lint/style/noNonNullAssertion": 2
+  },
+  "test/vector-store.test.ts": {
+    "lint/suspicious/noExplicitAny": 3
+  }
+}

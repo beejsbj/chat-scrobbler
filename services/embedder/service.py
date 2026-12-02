@@ -5,6 +5,7 @@ import struct
 import tempfile
 import threading
 import time
+from functools import partial
 from pathlib import Path
 
 from .config import MODEL_ID
@@ -19,7 +20,7 @@ class Embedder:
         self.config = config
         if factory is None:
             from .engine import LiteRTEngine
-            factory = lambda: LiteRTEngine(config)
+            factory = partial(LiteRTEngine, config)
         self.factory, self.clock = factory, clock
         self.decoder = Decoder(config)
         self.lock = threading.Lock()
